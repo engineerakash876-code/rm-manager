@@ -222,9 +222,9 @@ body.memberMode #receiptModal .grid2{display:none!important}
         <div class="stat"><small>মোট অবশিষ্ট</small><b id="balLeft" style="color:#087f72">RM 0.00</b></div>
       </div>
             <div class="stats" style="margin-top:14px">
-        <div class="stat"><small>Akash বাকি</small><b id="rbAkash">RM 0.00</b></div>
-        <div class="stat"><small>Salman বাকি</small><b id="rbSalman">RM 0.00</b></div>
-        <div class="stat"><small>Sumon বাকি</small><b id="rbSumon">RM 0.00</b></div>
+        <div class="stat"><small>Akash এর হাতে আছে</small><b id="rbAkash">RM 0.00</b></div>
+        <div class="stat"><small>Salman এর হাতে আছে</small><b id="rbSalman">RM 0.00</b></div>
+        <div class="stat"><small>Sumon এর হাতে আছে</small><b id="rbSumon">RM 0.00</b></div>
       </div>
       <div id="rentBalList" class="list"></div>
       <div class="sectionHead" style="margin-top:16px"><h2>খরচের তালিকা</h2></div>
@@ -3072,7 +3072,7 @@ function renderRentBalance(){
   $('balHad').textContent=money(d.had);$('balSpent').textContent=money(d.spent);$('balLeft').textContent=money(d.left);
   $('balGot').textContent=money(d.got);
   $('balUnset').innerHTML=d.unset.length?'<div class="notice">এই ভাড়াগুলো কে নিল, বেছে দিন</div>'+d.unset.map(x=>`<div class="item"><div class="itemMain"><b>${esc(x.member)}</b><small>${money(rentPart(x))}</small></div>${BAL_NAMES.map(n=>`<button class="btn soft" onclick="setReceiver('${x.id}','${n}')">${n}</button>`).join('')}</div>`).join(''):'';
-  $('rentBalList').innerHTML=d.rows.map(r=>`<div class="item"><div class="itemMain"><b>${esc(r.name)}</b><small>আগের জমা ${money(r.had)} · ভাড়া পেল ${money(r.got)} · খরচ ${money(r.spent)}${r.note?' · '+esc(r.note):''}</small></div><div class="amount">বাকি ${money(r.left)}</div></div>`).join('');
+  $('rentBalList').innerHTML=d.rows.map(r=>`<div class="item"><div class="itemMain"><b>${esc(r.name)}</b><small>আগের জমা ${money(r.had)} · ভাড়া পেল ${money(r.got)} · খরচ ${money(r.spent)}${r.note?' · '+esc(r.note):''}</small></div><div class="amount">হাতে আছে ${money(r.left)}</div></div>`).join('');
   $('balExpList').innerHTML=d.items.length?d.items.map(x=>`<div class="item"><div class="itemMain"><b>${esc(x.title)}</b><small>${esc(x.date)} · ${esc(x.holder)}</small></div><div class="amount">− ${money(x.amount)}</div><button class="btn danger" onclick="delBalExpense('${x.id}',this)">Delete</button></div>`).join(''):empty('এই মাসে কোনো খরচ যোগ করা হয়নি।');
 }
 function addBalExpense(){
@@ -3100,7 +3100,7 @@ function reportPages(m){
   else text('ওনার ভাড়া: যোগ করা হয়নি',P,28,{color:'#71817d'});
   y+=30;line();y+=70;
   const head=(cols)=>{cols.forEach(([t,x,right])=>text(t,x,26,{bold:true,right,color:'#71817d'}));y+=18;line();y+=45};
-  head([['নাম',P],['আগের জমা',500,true],['ভাড়া পেল',720,true],['খরচ',930,true],['অবশিষ্ট',W-P,true]]);
+  head([['নাম',P],['আগের জমা',500,true],['ভাড়া পেল',720,true],['খরচ',930,true],['হাতে আছে',W-P,true]]);
   d.rows.forEach(r=>{text(r.name,P,30,{bold:true});text(money(r.had),500,28,{right:true});text(money(r.got),720,28,{right:true});text(money(r.spent),930,28,{right:true});text(money(r.left),W-P,30,{right:true,bold:true});if(r.note){y+=34;text(r.note,P,22,{color:'#71817d',max:W-2*P})}y+=52});
   y+=40;need(200);text('সদস্যদের ভাড়া',P,34,{bold:true});y+=55;
   const rc=[['সদস্য',P],['কে নিল',700],['টাকা',W-P,true]];head(rc);
@@ -3190,7 +3190,7 @@ if($('rentMonth') && $('rentDate')){
 <script>
 /* ===== Firebase সেটিং: শুধু এই অংশটি পূরণ করুন ===== */
 const FIREBASE_CONFIG={apiKey:'AIzaSyBAc1ojyR8qvl5MFRdJN-nA1VPXa_v6Avw',authDomain:'new-rm-manager.firebaseapp.com',projectId:'new-rm-manager',storageBucket:'new-rm-manager.firebasestorage.app',messagingSenderId:'304385557320',appId:'1:304385557320:web:c66fb46c93806eb890a97d'};
-const STAFF_EMAILS=['engineerakash876@gmail.com','21mdakashmia8@gmail.com','sumonahmed01845586@gmail.com']; // ছোট হাতের অক্ষরে
+const STAFF_EMAILS=['engineerakash876@gmail.com','21mdakashmia8@gmail.com','sumonahmed01845586@gmail.com','salmanfarcimd394@gmail.com']; // ছোট হাতের অক্ষরে
 /* ===================================================== */
 const SDK='https://www.gstatic.com/firebasejs/13.5.1/firebase-';
 const LINK=KEY+'_cloud',LISTS=['members','bazarMembers','roomMembers','daily','rent','houseCost','saved','balExpenses'];
