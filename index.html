@@ -80,6 +80,8 @@
 @media(max-width:480px){.sum strong{font-size:14px}.item{flex-wrap:wrap;justify-content:flex-end}.item .itemMain{flex:1 1 100%}.item>.amount{margin-right:auto}}
 #gate{position:fixed;inset:0;z-index:40;background:var(--bg);overflow:auto;padding:24px 16px}#gateBody{max-width:420px;margin:0 auto}
 body.memberMode #receiptModal .grid2{display:none!important}
+.viewOnly #rsub-receipts>.grid2:first-child,.viewOnly #rsub-receipts>.btn.full,.viewOnly #rentList .danger,.viewOnly #rsub-balance .grid2 .field:not(:has(#rentBalMonth)),.viewOnly #rsub-balance .btn.full,.viewOnly #balExpList .danger,.viewOnly #balUnset,.viewOnly #rsub-members .grid2,.viewOnly #rsub-members .btn,.viewOnly #hcOld .grid2>.field:not(:first-child),.viewOnly #hcOld>.btn.full,.viewOnly #hcList .danger,.viewOnly .fxEdit,.viewOnly #receiptModal .grid2,.viewOnly #home .panel{display:none!important}
+.fxRow{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:12.5px}.fxRow small{display:block;color:var(--muted)}.fxRow>b,.fxRow>span:last-child{white-space:nowrap}#hcOld summary{padding:13px;margin:18px 0 10px;background:#eaf5f2;border-radius:12px;font-weight:800;cursor:pointer}
 </style>
 </head>
 <body>
@@ -102,6 +104,26 @@ body.memberMode #receiptModal .grid2{display:none!important}
 <div class="sectionHead" style="margin-top:22px"><h2>মাসিক সারাংশ</h2><span class="pill" id="monthLabel">—</span></div><div class="stats"><div class="stat"><small>TB · Total Bazar</small><b id="tb">RM 0.00</b></div><div class="stat"><small>Advance</small><b id="advTotal">RM 0.00</b></div><div class="stat"><small>PPB · Total Share</small><b id="ppb">RM 0.00</b></div></div><div class="field" style="margin-top:13px"><label>Advance এন্ট্রি (সদস্য ও টাকা)</label><div class="grid2"><select id="advanceMember"></select><input type="number" id="advanceAmount" min="0" step="0.01" placeholder="RM 0.00"></div><button class="btn gold full" onclick="addAdvance()">＋ Add Advance</button></div><div id="advanceList" class="list"></div><div class="sectionHead" style="margin-top:19px"><h2>সদস্যভিত্তিক Net</h2><span class="muted">RM</span></div><div class="tableWrap"><table class="table"><thead><tr><th>সদস্য</th><th class="right">Bazar Paid</th><th class="right">Advance</th><th class="right">PPB</th><th class="right">Net</th></tr></thead><tbody id="memberTotals"><tr><td colspan="5" class="empty">সদস্য যোগ করলে হিসাব দেখা যাবে</td></tr></tbody></table></div><div class="notice">Net = Bazar Paid + Advance − PPB। পজিটিভ হলে সদস্যের পাওনা/জমা, নেগেটিভ হলে সদস্যের পরিশোধযোগ্য। PPB বাজার সদস্যদের মধ্যে সমান ভাগ করে হিসাব করা হয়।</div><div class="sheet-actions noPrint"><button class="btn soft" onclick="printBazar()">🖨️ PDF / Print</button><button class="btn primary" onclick="closeSheet()">✓ Close & Save Sheet</button></div></section>
 <section id="housecost" class="panel hidden">
   <div class="sectionHead"><h2>🏠 হাউস কস্ট (House Cost)</h2><span class="pill">AKASH · SALMAN · SUMON</span></div>
+  <div id="fund">
+    <div class="field"><label>মাস</label><input type="month" id="fxMonth" onchange="renderFund()"></div>
+    <div class="notice">ভাড়া তুলতে <b>Rent</b> ট্যাবে মেম্বারের নাম ও "কে টাকা নিল" বেছে নিন। টাকাটা এখানে তার নামে জমা দেখাবে।</div>
+    <div class="fxEdit">
+      <button class="btn soft full" type="button" onclick="go('rent');switchRentSubtab('rsub-receipts')">＋ ভাড়া তুলুন</button>
+      <div class="sectionHead" style="margin-top:16px"><h2>আগের টাকা (পুরোনো জমা)</h2></div>
+      <div class="grid2"><div class="field"><label>কার কাছে আছে</label><select id="fxOldBy"><option value="">নাম বেছে নিন</option><option>Akash</option><option>Salman</option><option>Sumon</option></select></div><div class="field"><label>টাকা (RM)</label><input type="number" id="fxOldAmt" step="0.01" placeholder="0.00"></div></div>
+      <button class="btn soft full" type="button" onclick="fxOld()">✓ আগের টাকা সেভ করুন</button>
+      <div class="sectionHead" style="margin-top:16px"><h2>রুম ওনারকে দেওয়া</h2></div>
+      <div class="grid2"><div class="field"><label>টাকা (RM)</label><input type="number" id="fxOwnAmt" min="0" step="0.01" placeholder="0.00"></div><div class="field"><label>কে দিল</label><select id="fxOwnBy"><option value="">নাম বেছে নিন</option><option>Akash</option><option>Salman</option><option>Sumon</option></select></div></div>
+      <button class="btn gold full" type="button" onclick="fxPayOwner()">＋ ওনারের ভাড়া যোগ করুন</button>
+      <div class="sectionHead" style="margin-top:16px"><h2>খরচ যোগ করুন</h2></div>
+      <div class="grid2"><div class="field"><label>কী খরচ</label><input id="fxTitle" placeholder="যেমন: WiFi, Gas"></div><div class="field"><label>টাকা (RM)</label><input type="number" id="fxAmt" min="0" step="0.01" placeholder="0.00"></div><div class="field"><label>কে খরচ করলো</label><select id="fxBy"><option value="">নাম বেছে নিন</option><option>Akash</option><option>Salman</option><option>Sumon</option></select></div><div class="field"><label>তারিখ</label><input type="date" id="fxDate"></div></div>
+      <button class="btn primary full" type="button" onclick="fxSpend()">＋ খরচ যোগ করুন</button>
+      <button class="btn soft full" type="button" onclick="fxCarry()">↪ আগের মাসের অবশিষ্ট আনুন</button>
+    </div>
+    <div class="sheet-actions" style="margin-top:12px"><button class="btn primary" type="button" onclick="hcPDF(false)">📄 এই মাসের PDF</button><button class="btn soft" type="button" onclick="hcPDF(true)">📚 সব মাসের PDF</button></div>
+    <div id="fxPeople"></div>
+  </div>
+  <details id="hcOld"><summary>নিজের পকেট থেকে খরচ (৩ জনে সমান ভাগ)</summary>
   <div class="notice">খরচের ধরন ম্যানুয়ালি লিখুন। যেই টাকা দিন না কেন, মোট হাউস কস্ট <b>Akash, Salman, Sumon</b>—এই ৩ জনের মধ্যে সমান ভাগ হয়ে যাবে।</div>
   <div class="grid2">
     <div class="field"><label>মাস নির্বাচন</label><input type="month" id="hcMonth" onchange="renderHouseCost()"></div>
@@ -136,6 +158,7 @@ body.memberMode #receiptModal .grid2{display:none!important}
   <div class="sheet-actions noPrint" style="margin-top:12px">
     <button class="btn primary" onclick="printHouseCost()">🖨️ PDF / Print (সবার হিসাবসহ)</button>
   </div>
+</details>
 </section>
 <section id="saved" class="panel hidden"><div class="sectionHead"><h2>📚 Saved Sheets</h2><span class="pill" id="savedCount">0 Saved</span></div><div id="savedList" class="list"></div><div id="savedDetail" class="panel hidden" style="background:#f8fbfa;box-shadow:none"><div class="sectionHead"><h2 id="savedTitle">Saved Sheet</h2><button class="btn soft" onclick="hideSavedDetail()">বন্ধ করুন</button></div><div id="savedContent"></div><div class="sheet-actions noPrint" style="margin-top:12px"><button class="btn soft" onclick="printSaved()">🖨️ PDF / Print</button><button class="btn danger" onclick="deleteCurrentSaved()">🗑 Delete Sheet</button></div></div></section>
 <section id="rent" class="panel hidden">
@@ -222,9 +245,9 @@ body.memberMode #receiptModal .grid2{display:none!important}
         <div class="stat"><small>মোট অবশিষ্ট</small><b id="balLeft" style="color:#087f72">RM 0.00</b></div>
       </div>
             <div class="stats" style="margin-top:14px">
-        <div class="stat"><small>Akash এর হাতে আছে</small><b id="rbAkash">RM 0.00</b></div>
-        <div class="stat"><small>Salman এর হাতে আছে</small><b id="rbSalman">RM 0.00</b></div>
-        <div class="stat"><small>Sumon এর হাতে আছে</small><b id="rbSumon">RM 0.00</b></div>
+        <div class="stat"><small>Akash অবশিষ্ট</small><b id="rbAkash">RM 0.00</b></div>
+        <div class="stat"><small>Salman অবশিষ্ট</small><b id="rbSalman">RM 0.00</b></div>
+        <div class="stat"><small>Sumon অবশিষ্ট</small><b id="rbSumon">RM 0.00</b></div>
       </div>
       <div id="rentBalList" class="list"></div>
       <div class="sectionHead" style="margin-top:16px"><h2>খরচের তালিকা</h2></div>
@@ -2645,17 +2668,24 @@ function renderRoomMembers(){
       }).join('')
     : empty('এখনো রুমের কোনো সদস্য যোগ করা হয়নি।');
 }
-function addDaily(){let date=$('dailyDate').value,mid=$('dailyMember').value,amount=+$('dailyAmount').value,note=$('dailyNote').value.trim();if(!date||!mid||!(amount>0))return alert('তারিখ, সদস্য এবং সঠিক টাকা দিন');let m=db.members.find(x=>x.id===mid);db.daily.push({id:uid(),date,member:m.name,amount,note});$('dailyAmount').value='';$('dailyNote').value='';persist()}
+function addDaily(){let date=$('dailyDate').value,mid=$('dailyMember').value,amount=+$('dailyAmount').value,note=$('dailyNote').value.trim();if(!date||!mid||!(amount>0))return alert('তারিখ, সদস্য এবং সঠিক টাকা দিন');let m=db.members.find(x=>x.id===mid);const old=db.daily.find(x=>x.id===editing.daily);if(old)Object.assign(old,{date,member:m.name,amount,note});else db.daily.push({id:uid(),date,member:m.name,amount,note});editDone('daily');$('dailyAmount').value='';$('dailyNote').value='';persist()}
+const editing={},EDIT={daily:['addDaily()','＋ Add Expense'],bazar:['addBazarEntry()','＋ Add Bazar Entry'],adv:['addAdvance()','＋ Add Advance']};
+const editBtn=k=>document.querySelector(`button[onclick="${EDIT[k][0]}"]`);
+function editStart(k,id,el){editing[k]=id;editBtn(k).textContent='✓ Update';$(el).scrollIntoView({block:'center'})}
+function editDone(k){delete editing[k];editBtn(k).textContent=EDIT[k][1]}
+function editDaily(id){const x=db.daily.find(e=>e.id===id);if(!x)return;$('dailyDate').value=x.date;$('dailyMember').value=db.members.find(m=>m.name===x.member)?.id||'';$('dailyAmount').value=x.amount;$('dailyNote').value=x.note||'';editStart('daily',id,'dailyAmount')}
+function editBazar(id){const x=bucket().entries.find(e=>e.id===id);if(!x)return;$('bazarPayer').value=db.bazarMembers.find(m=>m.id===x.payerId||m.name===x.payer)?.id||'';$('bazarAmount').value=x.amount;$('bazarNote').value=x.note||'';editStart('bazar',id,'bazarAmount')}
+function editAdvance(id){const x=bucket().advances.find(e=>e.id===id);if(!x)return;$('advanceMember').value=db.bazarMembers.find(m=>m.id===x.memberId||m.name===x.member)?.id||'';$('advanceAmount').value=x.amount;editStart('adv',id,'advanceAmount')}
 function delDaily(id,btn){twoStepDelete('daily:'+id,btn,()=>{db.daily=db.daily.filter(x=>x.id!==id);persist()})}
-function renderDaily(){let a=db.daily.slice().sort((x,y)=>y.date.localeCompare(x.date));$('dailyTotal').textContent=money(a.reduce((s,x)=>s+x.amount,0));$('dailyList').innerHTML=a.length?a.map(x=>`<div class="item"><div class="itemMain"><b>${esc(x.member)} · ${esc(x.date)}</b><small>${esc(x.note||'কোনো নোট নেই')}</small></div><div class="amount">${money(x.amount)}</div><button class="btn danger" onclick="delDaily('${x.id}',this)">Delete</button></div>`).join(''):empty('এখনো কোনো ব্যক্তিগত খরচ যোগ করা হয়নি।')}
+function renderDaily(){let a=db.daily.slice().sort((x,y)=>y.date.localeCompare(x.date));$('dailyTotal').textContent=money(a.reduce((s,x)=>s+x.amount,0));$('dailyList').innerHTML=a.length?a.map(x=>`<div class="item"><div class="itemMain"><b>${esc(x.member)} · ${esc(x.date)}</b><small>${esc(x.note||'কোনো নোট নেই')}</small></div><div class="amount">${money(x.amount)}</div><button class="btn soft" onclick="editDaily('${x.id}')">Edit</button><button class="btn danger" onclick="delDaily('${x.id}',this)">Delete</button></div>`).join(''):empty('এখনো কোনো ব্যক্তিগত খরচ যোগ করা হয়নি।')}
 function bucket(){let m=$('bazarMonth').value||monthNow();db.bazar[m]??={entries:[],advances:[]};return db.bazar[m]}
 function renderEaters(){const el=$('eaterChecks');if(!el)return;el.innerHTML=db.bazarMembers.length?db.bazarMembers.map(m=>`<label class="check"><input type="checkbox" value="${m.id}"> ${esc(m.name)}</label>`).join(''):'<span class="muted">আগে বাজারের সদস্য তালিকায় সদস্য যোগ করুন</span>'}
-function addBazarEntry(){let b=bucket(),day=+$('bazarDay').value,payerId=$('bazarPayer').value,amount=+$('bazarAmount').value,note=$('bazarNote').value.trim();if(!day||!payerId||!(amount>0))return alert('তারিখ, টাকা দিয়েছেন এবং টাকার পরিমাণ দিন');if(!db.bazarMembers.length)return alert('আগে বাজারের সদস্য তালিকায় অন্তত একজন সদস্য যোগ করুন');let payer=db.bazarMembers.find(m=>m.id===payerId);let eaters=db.bazarMembers.map(m=>({id:m.id,name:m.name}));b.entries.push({id:uid(),day,payer:payer.name,payerId,amount,note,eaters});$('bazarAmount').value='';$('bazarNote').value='';persist()}
+function addBazarEntry(){let b=bucket(),day=+$('bazarDay').value,payerId=$('bazarPayer').value,amount=+$('bazarAmount').value,note=$('bazarNote').value.trim();if(!day||!payerId||!(amount>0))return alert('তারিখ, টাকা দিয়েছেন এবং টাকার পরিমাণ দিন');if(!db.bazarMembers.length)return alert('আগে বাজারের সদস্য তালিকায় অন্তত একজন সদস্য যোগ করুন');let payer=db.bazarMembers.find(m=>m.id===payerId);let eaters=db.bazarMembers.map(m=>({id:m.id,name:m.name}));const old=b.entries.find(x=>x.id===editing.bazar);if(old)Object.assign(old,{day,payer:payer.name,payerId,amount,note});else b.entries.push({id:uid(),day,payer:payer.name,payerId,amount,note,eaters});editDone('bazar');$('bazarAmount').value='';$('bazarNote').value='';persist()}
 function delBazar(id,btn){twoStepDelete('bazar:'+id,btn,()=>{let b=bucket();b.entries=b.entries.filter(x=>x.id!==id);persist()})}
-function addAdvance(){let b=bucket(),id=$('advanceMember').value,amount=+$('advanceAmount').value;if(!id||!(amount>0))return alert('সদস্য ও সঠিক অ্যাডভান্সের টাকা দিন');let m=db.bazarMembers.find(x=>x.id===id);b.advances.push({id:uid(),member:m.name,memberId:id,amount});$('advanceAmount').value='';persist()}
+function addAdvance(){let b=bucket(),id=$('advanceMember').value,amount=+$('advanceAmount').value;if(!id||!(amount>0))return alert('সদস্য ও সঠিক অ্যাডভান্সের টাকা দিন');let m=db.bazarMembers.find(x=>x.id===id);const old=b.advances.find(x=>x.id===editing.adv);if(old)Object.assign(old,{member:m.name,memberId:id,amount});else b.advances.push({id:uid(),member:m.name,memberId:id,amount});editDone('adv');$('advanceAmount').value='';persist()}
 function delAdvance(id,btn){twoStepDelete('adv:'+id,btn,()=>{let b=bucket();b.advances=b.advances.filter(x=>x.id!==id);persist()})}
 function calc(b){let paid={},shares={},adv={};b.entries.forEach(e=>{paid[e.payer]=(paid[e.payer]||0)+e.amount;let list=(e.eaters&&e.eaters.length)?e.eaters:db.bazarMembers;let n=list.length;if(n)list.forEach(p=>shares[p.name]=(shares[p.name]||0)+e.amount/n)});b.advances.forEach(a=>adv[a.member]=(adv[a.member]||0)+a.amount);return{paid,shares,adv,tb:b.entries.reduce((s,e)=>s+e.amount,0),advTotal:b.advances.reduce((s,a)=>s+a.amount,0),ppb:Object.values(shares).reduce((s,n)=>s+n,0)}}
-function renderBazar(){let m=$('bazarMonth').value||monthNow();$('bazarMonth').value=m;let b=bucket();options('bazarPayer','বাজার সদস্য নির্বাচন করুন',db.bazarMembers);options('advanceMember','বাজার সদস্য নির্বাচন করুন',db.bazarMembers);renderBazarMembers();if($('eaterChecks'))renderEaters();let d=+$('bazarDay').value||1;$('bazarDay').value=d;$('bazarDayList').innerHTML=b.entries.filter(e=>e.day===d).length?b.entries.filter(e=>e.day===d).map(e=>`<div class="item"><div class="itemMain"><b>${esc(e.payer)} · ${money(e.amount)}</b><small>${esc(e.note||'বাজার')} · খেয়েছেন: ${e.eaters.map(x=>esc(x.name)).join(', ')}</small></div><button class="btn danger" onclick="delBazar('${e.id}',this)">Delete</button></div>`).join(''):empty('এই তারিখে কোনো বাজার এন্ট্রি নেই।');$('dayEntryCount').textContent=b.entries.filter(e=>e.day===d).length+' entries';$('monthLabel').textContent=m;let c=calc(b);$('tb').textContent=money(c.tb);$('advTotal').textContent=money(c.advTotal);$('ppb').textContent=money(c.ppb);$('advanceList').innerHTML=b.advances.length?b.advances.map(a=>`<div class="item"><div class="itemMain"><b>${esc(a.member)} · অ্যাডভান্স</b></div><div class="amount">${money(a.amount)}</div><button class="btn danger" onclick="delAdvance('${a.id}',this)">Delete</button></div>`).join(''):empty('এই মাসে কোনো অ্যাডভান্স নেই।');let names=[...new Set([...Object.keys(c.paid),...Object.keys(c.shares),...Object.keys(c.adv),...db.bazarMembers.map(x=>x.name)])];$('memberTotals').innerHTML=names.length?names.map(n=>{let p=c.paid[n]||0,a=c.adv[n]||0,s=c.shares[n]||0,net=p+a-s;return `<tr><td><b>${esc(n)}</b></td><td class="right">${p.toFixed(2)}</td><td class="right">${a.toFixed(2)}</td><td class="right">${s.toFixed(2)}</td><td class="right" style="font-weight:800;color:${net>=0?'#087f72':'#d84d57'}">${net.toFixed(2)}</td></tr>`}).join(''):'<tr><td colspan="5">সদস্য নেই</td></tr>'}
+function renderBazar(){let m=$('bazarMonth').value||monthNow();$('bazarMonth').value=m;let b=bucket();options('bazarPayer','বাজার সদস্য নির্বাচন করুন',db.bazarMembers);options('advanceMember','বাজার সদস্য নির্বাচন করুন',db.bazarMembers);renderBazarMembers();if($('eaterChecks'))renderEaters();let d=+$('bazarDay').value||1;$('bazarDay').value=d;$('bazarDayList').innerHTML=b.entries.filter(e=>e.day===d).length?b.entries.filter(e=>e.day===d).map(e=>`<div class="item"><div class="itemMain"><b>${esc(e.payer)} · ${money(e.amount)}</b><small>${esc(e.note||'বাজার')} · খেয়েছেন: ${e.eaters.map(x=>esc(x.name)).join(', ')}</small></div><button class="btn soft" onclick="editBazar('${e.id}')">Edit</button><button class="btn danger" onclick="delBazar('${e.id}',this)">Delete</button></div>`).join(''):empty('এই তারিখে কোনো বাজার এন্ট্রি নেই।');$('dayEntryCount').textContent=b.entries.filter(e=>e.day===d).length+' entries';$('monthLabel').textContent=m;let c=calc(b);$('tb').textContent=money(c.tb);$('advTotal').textContent=money(c.advTotal);$('ppb').textContent=money(c.ppb);$('advanceList').innerHTML=b.advances.length?b.advances.map(a=>`<div class="item"><div class="itemMain"><b>${esc(a.member)} · অ্যাডভান্স</b></div><div class="amount">${money(a.amount)}</div><button class="btn soft" onclick="editAdvance('${a.id}')">Edit</button><button class="btn danger" onclick="delAdvance('${a.id}',this)">Delete</button></div>`).join(''):empty('এই মাসে কোনো অ্যাডভান্স নেই।');let names=[...new Set([...Object.keys(c.paid),...Object.keys(c.shares),...Object.keys(c.adv),...db.bazarMembers.map(x=>x.name)])];$('memberTotals').innerHTML=names.length?names.map(n=>{let p=c.paid[n]||0,a=c.adv[n]||0,s=c.shares[n]||0,net=p+a-s;return `<tr><td><b>${esc(n)}</b></td><td class="right">${p.toFixed(2)}</td><td class="right">${a.toFixed(2)}</td><td class="right">${s.toFixed(2)}</td><td class="right" style="font-weight:800;color:${net>=0?'#087f72':'#d84d57'}">${net.toFixed(2)}</td></tr>`}).join(''):'<tr><td colspan="5">সদস্য নেই</td></tr>'}
 function closeSheet(){let m=$('bazarMonth').value,b=bucket();if(!b.entries.length&&!b.advances.length)return alert('খালি শিট সেভ করা যাবে না');if(!confirm(m+' মাসের বাজারের হিসাব Close করে Saved Sheets-এ সেভ করবেন?'))return;let c=calc(b);db.saved.unshift({id:uid(),month:m,closed:new Date().toLocaleString('en-MY'),entries:JSON.parse(JSON.stringify(b.entries)),advances:JSON.parse(JSON.stringify(b.advances)),totals:c});delete db.bazar[m];persist();go('saved')}
 function renderSaved(){$('savedCount').textContent=db.saved.length+' Saved';$('savedList').innerHTML=db.saved.length?db.saved.map(s=>`<div class="item"><div class="itemMain"><b>📅 ${esc(s.month)}</b><small>সেভ: ${esc(s.closed)} · ${s.entries.length} বাজার এন্ট্রি</small></div><button class="btn soft" onclick="viewSaved('${s.id}')">View</button><button class="btn danger" onclick="deleteSaved('${s.id}',this)">Delete</button></div>`).join(''):empty('এখনো কোনো শিট সেভ করা হয়নি। বাজারের হিসাব শেষ হলে Close & Save Sheet চাপুন।')}
 function viewSaved(id){currentSaved=id;let s=db.saved.find(x=>x.id===id);if(!s)return;let c=s.totals||calc(s);$('savedTitle').textContent=s.month+' · Saved Sheet';$('savedContent').innerHTML=sheetHTML(s,c);$('savedDetail').classList.remove('hidden')}
@@ -2892,7 +2922,8 @@ function closeReceiptModal(){$('receiptModal').classList.add('hidden');activeRec
 function printReceiptModal(){const r=db.rent.find(x=>x.id===activeReceiptId);if(!r)return;const w=window.open('','_blank');if(!w)return alert('Print window blocked. Browser pop-up allow করুন।');w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Receipt '+esc(r.receiptNo||'')+'</title><style>'+receiptPrintCSS()+'</style></head><body>'+buildReceiptMarkup(r)+'<script>window.onload=()=>window.print()</'+'script></body></html>');w.document.close()}
 function downloadReceiptPDF(){printReceiptModal()}
 function receiptPrintCSS(){
-  return `@page{size:A5 landscape;margin:5mm}
+  return `@page{size:A4 portrait;margin:8mm}
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 html,body{margin:0;padding:0;background:#fff;font-family:"Arial","Helvetica Neue",sans-serif}
 body{padding:2mm}
 .receiptFrame{border:3px solid #0b2d6b;padding:7px 11px 9px;background:#fff;color:#0b2d6b;width:100%;max-width:198mm;margin:0 auto;box-sizing:border-box;page-break-inside:avoid;break-inside:avoid;zoom:0.94}
@@ -2927,6 +2958,75 @@ body{padding:2mm}
 .rcFoot{text-align:center;font-size:14px;font-weight:900;font-style:italic;margin-top:7px;position:relative}
 .rcFoot span{background:#fff;padding:0 10px;position:relative;z-index:1}
 .rcFoot::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:2px solid #0b2d6b;z-index:0}`;
+}
+const leftText=v=>v<-0.004?'বেশি খরচ হয়েছে '+money(-v):'অবশিষ্ট আছে '+money(Math.max(0,v));
+const fxM=()=>$('fxMonth').value||monthNow();
+function renderFund(){
+  const m=fxM();$('fxMonth').value=m;if(!$('fxDate').value)$('fxDate').value=today();
+  const d=balData(m),red=v=>v<-0.004?'#d84d57':'#087f72';
+  $('fxPeople').innerHTML=(d.unset.length?`<div class="notice">${d.unset.length}টি ভাড়ায় "কে টাকা নিল" বাছা হয়নি। Rent → ব্যালেন্স ট্যাবে বেছে দিন।</div>`:'')+d.rows.map(r=>{
+    const list=[...d.income.filter(x=>x.receivedBy===r.name).map(x=>({date:x.date,title:'ভাড়া · '+x.member,v:rentPart(x)})),...d.items.filter(x=>x.holder===r.name).map(x=>({date:x.date,title:x.title,v:-(Number(x.amount)||0),id:x.id}))].sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+    let bal=r.had;
+    return `<div class="panel" style="padding:13px;background:#f7fbfa;box-shadow:none"><div class="sectionHead"><h2>${r.name}</h2><span class="pill">ভাড়া তুলেছেন ${money(r.got)}</span></div>${r.had?`<div class="fxRow"><span>আগের জমা</span><b>${money(r.had)}</b></div>`:''}${list.map(x=>{bal+=x.v;return `<div class="fxRow"><span><b>${esc(x.title)}</b><small>${esc(x.date||'')}</small><small>${leftText(bal)}</small></span><span style="color:${red(x.v)}">${x.v<0?'−':'+'} ${money(Math.abs(x.v))}${x.id?` <button class="btn danger fxEdit" style="padding:5px 9px" onclick="delBalExpense('${x.id}',this)">✕</button>`:''}</span></div>`}).join('')||'<p class="muted">এখনো কিছু নেই</p>'}<div class="fxRow"><b style="color:${red(r.left)}">${leftText(r.left)}</b></div></div>`;
+  }).join('')+`<div class="panel" style="padding:13px"><div class="fxRow"><span>মোট ভাড়া তোলা</span><b>${money(d.got)}</b></div><div class="fxRow"><span>মোট খরচ (ওনারসহ)</span><b>${money(d.spent)}</b></div><div class="fxRow"><b style="color:${red(d.left)};font-size:16px">${d.left<-0.004?'ফান্ডে ঘাটতি '+money(-d.left):'মোট অবশিষ্ট আছে '+money(d.left)}</b></div></div>`;
+}
+function fxAdd(title,amount,holder,date,owner){
+  const month=owner?fxM():date.slice(0,7);
+  (db.balExpenses??=[]).push({id:uid(),month,date,holder,title,amount,...(owner?{owner:true}:{})});
+  $('fxMonth').value=month;persist();
+}
+function fxOld(){
+  const h=$('fxOldBy').value,v=$('fxOldAmt').value,m=fxM();
+  if(!h||v===''||!isFinite(+v))return alert('নাম ও টাকা দিন');
+  const had=Number(db.rentBalances[m]?.[h])||0;
+  if(had&&!confirm(h+'-এর আগের টাকা '+money(had)+' বদলে '+money(+v)+' করবেন?'))return;
+  const rec=db.rentBalances[m]??={Akash:0,Salman:0,Sumon:0,notes:{}};
+  rec[h]=Math.round(+v*100)/100;$('fxOldAmt').value='';persist();
+}
+function hcMonths(){
+  return [...new Set([...db.rent.filter(x=>rentPart(x)>0).map(x=>x.month),...(db.balExpenses||[]).map(x=>x.month),...Object.keys(db.rentBalances||{}),...(db.houseCost||[]).map(x=>x.month)])].filter(m=>/^\d{4}-\d{2}$/.test(m||'')).sort();
+}
+function pocketPages(months){
+  const items=(db.houseCost||[]).filter(x=>months.includes(x.month)).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+  if(!items.length)return[];
+  const W=1240,H=1754,P=70,pages=[];let g,y;
+  const text=(t,x,size,o={})=>{g.font=(o.bold?'700 ':'400 ')+size+'px system-ui,"Noto Sans Bengali",sans-serif';g.fillStyle=o.color||'#18332f';g.textAlign=o.right?'right':'left';let s=String(t);if(o.max&&g.measureText(s).width>o.max){while(s&&g.measureText(s+'…').width>o.max)s=s.slice(0,-1);s+='…'}g.fillText(s,x,y)};
+  const page=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,H);pages.push(c);y=P+40;text('নিজের পকেট থেকে খরচ (৩ জনে সমান ভাগ)',P,36,{bold:true,color:'#087f72'});y+=70};
+  const row=(a,b,c,d,o)=>{if(y>H-P)page();text(a,P,26,o);text(b,290,26,{...o,max:500});text(c,820,26,o);text(d,W-P,26,{...o,right:true});y+=46};
+  page();
+  months.forEach(m=>{const list=items.filter(x=>x.month===m);if(!list.length)return;
+    if(y>H-400)page();row(m,'','','',{bold:true});list.forEach(x=>row(x.date||'',x.category,x.payer||'—',money(x.amount)));
+    const c=calcHouseCost(list);row('','মোট','',money(c.total),{bold:true});
+    c.rows.forEach(r=>row('',r.name+(r.net>0.005?' পাবেন':r.net<-0.005?' দেবেন':' সমান'),'',money(Math.abs(r.net))));y+=30});
+  return pages;
+}
+function hcPDF(all){
+  const months=all?hcMonths():[fxM()];
+  if(!months.length)return alert('এখনো কোনো হিসাব নেই');
+  const pages=[...months.flatMap(m=>reportPages(m,'House Cost রিপোর্ট')),...pocketPages(months)];
+  const url=URL.createObjectURL(makePDF(pages)),a=document.createElement('a');
+  a.href=url;a.download='RM-House-Cost-'+(all?'All':months[0])+'.pdf';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+function fxSpend(){
+  const t=$('fxTitle').value.trim(),a=+$('fxAmt').value,h=$('fxBy').value;
+  if(!t||!(a>0)||!h)return alert('কী খরচ, টাকা ও কে খরচ করলো দিন');
+  $('fxTitle').value=$('fxAmt').value='';fxAdd(t,a,h,$('fxDate').value||today());
+}
+function fxPayOwner(){
+  const a=+$('fxOwnAmt').value,h=$('fxOwnBy').value,m=fxM(),t=today();
+  if(!(a>0)||!h)return alert('টাকা ও কে দিল বেছে নিন');
+  $('fxOwnAmt').value='';fxAdd('ওনার ভাড়া (Tanbir)',a,h,t.startsWith(m)?t:m+'-01',true);
+}
+function fxCarry(){
+  const m=fxM(),[y,mo]=m.split('-').map(Number),p=mo===1?(y-1)+'-12':y+'-'+String(mo-1).padStart(2,'0'),rows=balData(p).rows;
+  if(rows.every(r=>Math.abs(r.left)<0.005))return alert(p+' মাসে আনার মতো কোনো অবশিষ্ট নেই। কিছুই বদলানো হয়নি।');
+  const now=r=>Number(db.rentBalances[m]?.[r.name])||0,next=r=>Math.round(r.left*100)/100;
+  const changed=rows.filter(r=>Math.abs(now(r)-next(r))>0.004);
+  if(!changed.length)return alert('আগের মাসের অবশিষ্ট আগেই আনা হয়েছে।');
+  const warn=changed.some(r=>now(r))?'⚠️ এই মাসে লেখা আগের টাকা বদলে যাবে।\n':'';
+  if(!confirm(p+' মাসের অবশিষ্ট '+m+' মাসে আনবেন?\n'+warn+changed.map(r=>r.name+': '+money(now(r))+' → '+money(next(r))).join('\n')))return;
+  const rec=db.rentBalances[m]??={Akash:0,Salman:0,Sumon:0,notes:{}};
+  rows.forEach(r=>rec[r.name]=next(r));persist();
 }
 const HC_FIXED_MEMBERS = ['Akash', 'Salman', 'Sumon'];
 function calcHouseCost(items){
@@ -2968,6 +3068,7 @@ function delHouseCost(id, btn){
   });
 }
 function renderHouseCost(){
+  renderFund();
   const m = ($('hcMonth')?.value || monthNow()).trim();
   if($('hcMonth')) $('hcMonth').value = m;
   const items = (db.houseCost || []).filter(x => x.month === m).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
@@ -3051,12 +3152,14 @@ function balData(m){
 }
 function ownerInfo(m){
   const all=(db.balExpenses||[]).filter(x=>x.owner).sort((a,b)=>a.month.localeCompare(b.month));
-  const paid=all.find(x=>x.month===m),prev=all.filter(x=>x.month<=m).pop()||all[all.length-1];
-  return{paid,fixed:Number((paid||prev)?.amount)||0};
+  const total=k=>all.filter(x=>x.month===k).reduce((s,x)=>s+(Number(x.amount)||0),0);
+  const mine=all.filter(x=>x.month===m),prev=all.filter(x=>x.month<=m).pop()||all[all.length-1];
+  const paid=mine.length?{amount:total(m),holder:[...new Set(mine.map(x=>x.holder))].join(', ')}:null;
+  return{paid,fixed:prev?total(paid?m:prev.month):0};
 }
 function payOwner(){
   const m=balMonth(),amount=+$('ownAmount').value,holder=$('ownHolder').value,t=today();
-  if(ownerInfo(m).paid)return alert(m+' মাসের ওনার ভাড়া আগেই যোগ করা হয়েছে');
+  const done=ownerInfo(m).paid;if(done&&!confirm(m+' মাসে আগে '+money(done.amount)+' দেওয়া হয়েছে। আরও যোগ করবেন?'))return;
   if(!(amount>0))return alert('ওনারের ভাড়ার টাকা দিন');
   (db.balExpenses??=[]).push({id:uid(),month:m,date:t.startsWith(m)?t:m+'-01',holder,title:'ওনার ভাড়া (Tanbir)',amount,owner:true});
   persist();
@@ -3072,7 +3175,7 @@ function renderRentBalance(){
   $('balHad').textContent=money(d.had);$('balSpent').textContent=money(d.spent);$('balLeft').textContent=money(d.left);
   $('balGot').textContent=money(d.got);
   $('balUnset').innerHTML=d.unset.length?'<div class="notice">এই ভাড়াগুলো কে নিল, বেছে দিন</div>'+d.unset.map(x=>`<div class="item"><div class="itemMain"><b>${esc(x.member)}</b><small>${money(rentPart(x))}</small></div>${BAL_NAMES.map(n=>`<button class="btn soft" onclick="setReceiver('${x.id}','${n}')">${n}</button>`).join('')}</div>`).join(''):'';
-  $('rentBalList').innerHTML=d.rows.map(r=>`<div class="item"><div class="itemMain"><b>${esc(r.name)}</b><small>আগের জমা ${money(r.had)} · ভাড়া পেল ${money(r.got)} · খরচ ${money(r.spent)}${r.note?' · '+esc(r.note):''}</small></div><div class="amount">হাতে আছে ${money(r.left)}</div></div>`).join('');
+  $('rentBalList').innerHTML=d.rows.map(r=>`<div class="item"><div class="itemMain"><b>${esc(r.name)}</b><small>আগের জমা ${money(r.had)} · ভাড়া পেল ${money(r.got)} · খরচ ${money(r.spent)}${r.note?' · '+esc(r.note):''}</small></div><div class="amount" style="${r.left<0?'color:#d84d57':''}">${leftText(r.left)}</div></div>`).join('');
   $('balExpList').innerHTML=d.items.length?d.items.map(x=>`<div class="item"><div class="itemMain"><b>${esc(x.title)}</b><small>${esc(x.date)} · ${esc(x.holder)}</small></div><div class="amount">− ${money(x.amount)}</div><button class="btn danger" onclick="delBalExpense('${x.id}',this)">Delete</button></div>`).join(''):empty('এই মাসে কোনো খরচ যোগ করা হয়নি।');
 }
 function addBalExpense(){
@@ -3085,13 +3188,13 @@ function addBalExpense(){
 function delBalExpense(id,btn){twoStepDelete('be:'+id,btn,()=>{db.balExpenses=db.balExpenses.filter(x=>x.id!==id);persist()})}
 
 /* PDF: text is drawn by the browser on a canvas so Bangla renders correctly */
-function reportPages(m){
+function reportPages(m,title='রুম ভাড়া ব্যালেন্স রিপোর্ট'){
   const d=balData(m),W=1240,H=1754,P=70,pages=[];let c,g,y;
   const page=()=>{c=document.createElement('canvas');c.width=W;c.height=H;g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,H);pages.push(c);y=P};
   const text=(t,x,size,o={})=>{g.font=(o.bold?'700 ':'400 ')+size+'px system-ui,"Noto Sans Bengali",sans-serif';g.fillStyle=o.color||'#18332f';g.textAlign=o.right?'right':'left';let s=String(t);if(o.max&&g.measureText(s).width>o.max){while(s&&g.measureText(s+'…').width>o.max)s=s.slice(0,-1);s+='…'}g.fillText(s,x,y)};
   const line=()=>{g.fillStyle='#d5e3df';g.fillRect(P,y,W-2*P,2)};
   const need=h=>{if(y+h>H-P)page()};
-  page();y+=40;text('RM SMART MANAGER',P,46,{bold:true,color:'#087f72'});y+=50;text('রুম ভাড়া ব্যালেন্স রিপোর্ট · '+m,P,32);y+=38;text('তৈরি: '+today(),P,24,{color:'#71817d'});y+=30;line();
+  page();y+=40;text('RM SMART MANAGER',P,46,{bold:true,color:'#087f72'});y+=50;text(title+' · '+m,P,32);y+=38;text('তৈরি: '+today(),P,24,{color:'#71817d'});y+=30;line();
   [['আগের জমা',d.had,'#18332f'],['সদস্যদের ভাড়া',d.got,'#087f72'],['মোট খরচ',d.spent,'#d84d57'],['মোট অবশিষ্ট',d.left,'#087f72']].forEach(([l,v,col])=>{y+=60;text(l,P,34,{bold:true});text(money(v),W-P,40,{bold:true,right:true,color:col})});
   const o=ownerInfo(m);
   y+=55;
@@ -3100,8 +3203,8 @@ function reportPages(m){
   else text('ওনার ভাড়া: যোগ করা হয়নি',P,28,{color:'#71817d'});
   y+=30;line();y+=70;
   const head=(cols)=>{cols.forEach(([t,x,right])=>text(t,x,26,{bold:true,right,color:'#71817d'}));y+=18;line();y+=45};
-  head([['নাম',P],['আগের জমা',500,true],['ভাড়া পেল',720,true],['খরচ',930,true],['হাতে আছে',W-P,true]]);
-  d.rows.forEach(r=>{text(r.name,P,30,{bold:true});text(money(r.had),500,28,{right:true});text(money(r.got),720,28,{right:true});text(money(r.spent),930,28,{right:true});text(money(r.left),W-P,30,{right:true,bold:true});if(r.note){y+=34;text(r.note,P,22,{color:'#71817d',max:W-2*P})}y+=52});
+  head([['নাম',P],['আগের জমা',500,true],['ভাড়া পেল',720,true],['খরচ',930,true],['অবশিষ্ট',W-P,true]]);
+  d.rows.forEach(r=>{text(r.name,P,30,{bold:true});text(money(r.had),500,28,{right:true});text(money(r.got),720,28,{right:true});text(money(r.spent),930,28,{right:true});text(money(r.left),W-P,30,{right:true,bold:true,color:r.left<-0.004?'#d84d57':'#18332f'});if(r.left<-0.004){y+=34;text('বেশি খরচ হয়েছে '+money(-r.left),P,24,{color:'#d84d57',bold:true})}if(r.note){y+=34;text(r.note,P,22,{color:'#71817d',max:W-2*P})}y+=52});
   y+=40;need(200);text('সদস্যদের ভাড়া',P,34,{bold:true});y+=55;
   const rc=[['সদস্য',P],['কে নিল',700],['টাকা',W-P,true]];head(rc);
   if(!d.income.length){text('কোনো ভাড়া যোগ হয়নি',P,28);y+=48}
@@ -3190,7 +3293,9 @@ if($('rentMonth') && $('rentDate')){
 <script>
 /* ===== Firebase সেটিং: শুধু এই অংশটি পূরণ করুন ===== */
 const FIREBASE_CONFIG={apiKey:'AIzaSyBAc1ojyR8qvl5MFRdJN-nA1VPXa_v6Avw',authDomain:'new-rm-manager.firebaseapp.com',projectId:'new-rm-manager',storageBucket:'new-rm-manager.firebasestorage.app',messagingSenderId:'304385557320',appId:'1:304385557320:web:c66fb46c93806eb890a97d'};
-const STAFF_EMAILS=['engineerakash876@gmail.com','21mdakashmia8@gmail.com','sumonahmed01845586@gmail.com','salmanfarcimd394@gmail.com']; // ছোট হাতের অক্ষরে
+const ADMINS=['engineerakash876@gmail.com','21mdakashmia8@gmail.com']; // Akash: সব পরিবর্তন
+const MANAGERS=['salmanfarcimd394@gmail.com','sumonahmed01845586@gmail.com']; // শুধু দেখা
+const STAFF_EMAILS=[...ADMINS,...MANAGERS];
 /* ===================================================== */
 const SDK='https://www.gstatic.com/firebasejs/13.5.1/firebase-';
 const LINK=KEY+'_cloud',LISTS=['members','bazarMembers','roomMembers','daily','rent','houseCost','saved','balExpenses'];
@@ -3242,11 +3347,26 @@ function verifyWanted(){
   db.rent.forEach(r=>o[r.id]={j:JSON.stringify({name:r.member,no:r.receiptNo,room:r.roomNo||'',total:recTotal(r),month:r.month,date:r.date,code:r.verifyCode||''})});
   return o;
 }
+const isPriv=k=>/^(members|bazarMembers|daily|saved|bazar)~/.test(k);
+const pick=(o,priv)=>Object.fromEntries(Object.entries(o).filter(([k])=>isPriv(k)===priv));
+const isAdmin=()=>ADMINS.includes(user.email),isOwner=()=>user.email===ADMINS[0];
+const mineCol=()=>fs.collection('private').doc(user.uid).collection('records');
+let mine={},base='';
 function push(){
-  const now=flatten(db),ops=diff('records',remote,now,j=>({j}));remote=now;
-  if(portalReady){const p=portalWanted();ops.push(...diff('portal',portal,p,v=>v));portal=p}
-  commit(ops);
-  if(verifyReady){const v=verifyWanted(),o=diff('verify',verifyDocs,v,x=>x);verifyDocs=v;commit(o)}
+  const now=flatten(db),shared=pick(now,false),own=pick(now,true);
+  if(isAdmin()){
+    const ops=diff('records',pick(remote,false),shared,j=>({j}));remote={...pick(remote,true),...shared};
+    if(portalReady){const p=portalWanted();ops.push(...diff('portal',portal,p,v=>v));portal=p}
+    commit(ops);
+    if(verifyReady){const v=verifyWanted(),o=diff('verify',verifyDocs,v,x=>x);verifyDocs=v;commit(o)}
+  }else if(JSON.stringify(shared)!==base){
+    db=unflatten({...pick(remote,false),...own});ensureCodes();
+    alert('আপনি শুধু দেখতে পারবেন, পরিবর্তন করতে পারবেন না।');
+  }
+  const c=mineCol(),ops=[];
+  for(const k in own)if(mine[k]!==own[k])ops.push([c.doc(k),{j:own[k]}]);
+  for(const k in mine)if(!(k in own))ops.push([c.doc(k),null]);
+  mine=own;commit(ops);
 }
 
 /* ---------- login screen ---------- */
@@ -3267,7 +3387,7 @@ async function logout(){
     const synced=await Promise.race([fs.waitForPendingWrites().then(()=>true),new Promise(r=>setTimeout(()=>r(false),4000))]);
     if(!synced&&!confirm('কিছু ডেটা এখনো অনলাইনে যায়নি। তবুও লগআউট করবেন?'))return;
     const wasStaff=STAFF_EMAILS.includes(user.email);
-    unsubs.forEach(u=>u());ready=false;
+    unsubs.forEach(u=>u&&u());ready=false;
     await auth.signOut();await fs.terminate();await fs.clearPersistence().catch(()=>{});
     if(wasStaff&&localStorage.getItem(LINK)){localStorage.removeItem(KEY);localStorage.removeItem(LINK)}
     location.reload();
@@ -3276,30 +3396,54 @@ async function logout(){
 
 /* ---------- staff ---------- */
 const onErr=e=>gate(`<h3>ডেটা আনা যায়নি</h3><p class="muted">${esc(e.code||e.message)} · Firestore Rules ঠিক আছে কি না দেখুন।</p><button class="btn soft full" onclick="logout()">লগআউট</button>`);
+/* পুরোনো শেয়ার করা বাজার ও খরচ শুধু Akash-এর প্রধান অ্যাকাউন্টে সরানো হয় (কপি ও মোছা একই batch-এ) */
+function movePersonal(){
+  const keys=Object.keys(pick(remote,true));
+  for(let i=0;i<keys.length;i+=200){
+    const batch=fs.batch();
+    keys.slice(i,i+200).forEach(k=>{if(!(k in mine)){batch.set(mineCol().doc(k),{j:remote[k]});mine[k]=remote[k]}batch.delete(fs.collection('records').doc(k));delete remote[k]});
+    batch.commit().catch(e=>alert('ব্যক্তিগত ডেটা সরানো যায়নি: '+e.code));
+  }
+}
 function startStaff(){
-  unsubs.push(fs.collection('records').onSnapshot({includeMetadataChanges:true},snap=>{
+  let recOk=false,mineOk=false,recServer=false,mineServer=false,moved=false;
+  document.body.classList.toggle('viewOnly',!isAdmin());
+  const apply=()=>{
+    if(!recOk||!mineOk)return;
     const linked=localStorage.getItem(LINK);
-    if(snap.metadata.fromCache&&(!linked||(!ready&&snap.empty)))return;
-    const server={};snap.forEach(d=>server[d.id]=d.data().j);
+    const server={...pick(remote,false),...(isOwner()?pick(remote,true):{}),...mine};
     let upload=false;
-    if(!linked){
-      const local=flatten(db),extra=Object.keys(local).filter(k=>!(k in server));
-      if(extra.length&&confirm('এই ফোনের পুরোনো ডেটা ('+extra.length+'টি) অনলাইনে তুলবেন?')){db=unflatten({...local,...server});upload=true}
-      else{if(extra.length)localStorage.setItem(KEY+'_before_cloud',JSON.stringify(db));db=unflatten(server)}
+    if(!linked&&!ready){
+      const local=flatten(db),extra=Object.keys(local).filter(k=>!(k in server)&&(isAdmin()||isPriv(k)));
+      if(extra.length&&confirm('এই ফোনের পুরোনো ডেটা ('+extra.length+'টি) অনলাইনে তুলবেন?')){db=unflatten({...server,...Object.fromEntries(extra.map(k=>[k,local[k]]))});upload=true}
+      else{if(Object.keys(local).length)localStorage.setItem(KEY+'_before_cloud',JSON.stringify(db));db=unflatten(server)}
       localStorage.setItem(LINK,'1');
     }else db=unflatten(server);
-    remote=server;ready=true;ensureCodes();
+    ready=true;ensureCodes();base=JSON.stringify(pick(flatten(db),false));
     if(upload)push();
+    if(isOwner()&&!moved&&recServer&&mineServer){moved=true;movePersonal()}
     localStorage.setItem(KEY,JSON.stringify(db));renderAll();openGate();
-    if(!unsubs[1])unsubs[1]=fs.collection('portal').onSnapshot(s=>{
-      portal={};s.forEach(d=>{const x=d.data();portal[d.id]={email:x.email,j:x.j}});
-      if(!portalReady&&!s.metadata.fromCache){portalReady=true;push()}
-    },onErr);
-    if(!unsubs[2])unsubs[2]=fs.collection('verify').onSnapshot(s=>{
-      verifyDocs={};s.forEach(d=>verifyDocs[d.id]={j:d.data().j});
-      if(!verifyReady&&!s.metadata.fromCache){verifyReady=true;push()}
-    },()=>alert('QR যাচাই এখনো চালু হয়নি। Firebase-এ নতুন Rules Publish করুন।'));
-  },onErr));
+    if(isAdmin()&&!unsubs[2]){
+      unsubs[2]=fs.collection('portal').onSnapshot(s=>{
+        portal={};s.forEach(d=>{const x=d.data();portal[d.id]={email:x.email,j:x.j}});
+        if(!portalReady&&!s.metadata.fromCache){portalReady=true;push()}
+      },onErr);
+      unsubs[3]=fs.collection('verify').onSnapshot(s=>{
+        verifyDocs={};s.forEach(d=>verifyDocs[d.id]={j:d.data().j});
+        if(!verifyReady&&!s.metadata.fromCache){verifyReady=true;push()}
+      },()=>alert('QR যাচাই এখনো চালু হয়নি। Firebase-এ নতুন Rules Publish করুন।'));
+    }
+  };
+  const waiting=(snap,ok)=>snap.metadata.fromCache&&(!localStorage.getItem(LINK)||(!ok&&snap.empty&&navigator.onLine));
+  const read=snap=>{const o={};snap.forEach(d=>o[d.id]=d.data().j);return o};
+  unsubs[0]=mineCol().onSnapshot({includeMetadataChanges:true},snap=>{
+    if(waiting(snap,mineOk))return;
+    mine=read(snap);mineOk=true;if(!snap.metadata.fromCache)mineServer=true;apply();
+  },onErr);
+  unsubs[1]=fs.collection('records').onSnapshot({includeMetadataChanges:true},snap=>{
+    if(waiting(snap,recOk))return;
+    remote=read(snap);recOk=true;if(!snap.metadata.fromCache)recServer=true;apply();
+  },onErr);
 }
 
 /* ---------- room member ---------- */
